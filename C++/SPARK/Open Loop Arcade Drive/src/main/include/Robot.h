@@ -4,40 +4,41 @@
 
 #pragma once
 
-#include <frc/TimedRobot.h>
-#include <frc/XboxController.h>
+#include <wpi/framework/TimedRobot.hpp>
+#include <wpi/hardware/bus/CANPort.hpp>
+#include <wpi/driverstation/XboxController.hpp>
 
 #include <rev/SparkMax.h>
 
 using namespace rev::spark;
 
-class Robot : public frc::TimedRobot {
+class Robot : public wpi::TimedRobot {
 private:
   // Initialize the SPARKs
-  SparkMax m_leftLeader{1, SparkMax::MotorType::kBrushless};
-  SparkMax m_leftFollower{2, SparkMax::MotorType::kBrushless};
-  SparkMax m_rightLeader{3, SparkMax::MotorType::kBrushless};
-  SparkMax m_rightFollower{4, SparkMax::MotorType::kBrushless};
+  SparkMax m_leftLeader{wpi::CANPort::CAN_S0, 1, SparkMax::MotorType::kBrushless};
+  SparkMax m_leftFollower{wpi::CANPort::CAN_S0, 2, SparkMax::MotorType::kBrushless};
+  SparkMax m_rightLeader{wpi::CANPort::CAN_S0, 3, SparkMax::MotorType::kBrushless};
+  SparkMax m_rightFollower{wpi::CANPort::CAN_S0, 4, SparkMax::MotorType::kBrushless};
 
   // Initialize joystick
-  frc::XboxController joystick{0};
+  wpi::XboxController joystick{0};
 
 public:
   Robot();
   void RobotPeriodic() override;
 
-  void AutonomousInit() override;
+  void AutonomousStart() override;
   void AutonomousPeriodic() override;
 
-  void TeleopInit() override;
+  void TeleopStart() override;
   void TeleopPeriodic() override;
 
-  void DisabledInit() override;
+  void DisabledStart() override;
   void DisabledPeriodic() override;
 
-  void TestInit() override;
-  void TestPeriodic() override;
+  void UtilityStart() override;
+  void UtilityPeriodic() override;
 
-  void SimulationInit() override;
+  void SimulationStart() override;
   void SimulationPeriodic() override;
 };

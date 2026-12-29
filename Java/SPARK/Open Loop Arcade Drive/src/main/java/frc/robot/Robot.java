@@ -11,9 +11,10 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj.XboxController;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.driverstation.XboxController;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.telemetry.Telemetry;
 
 public class Robot extends TimedRobot {
   SparkMax leftLeader;
@@ -24,10 +25,10 @@ public class Robot extends TimedRobot {
 
   public Robot() {
     // Initialize the SPARKs
-    leftLeader = new SparkMax(1, MotorType.kBrushless);
-    leftFollower = new SparkMax(2, MotorType.kBrushless);
-    rightLeader = new SparkMax(3, MotorType.kBrushless);
-    rightFollower = new SparkMax(4, MotorType.kBrushless);
+    leftLeader = new SparkMax(CANPort.CAN_S0, 1, MotorType.kBrushless);
+    leftFollower = new SparkMax(CANPort.CAN_S0, 2, MotorType.kBrushless);
+    rightLeader = new SparkMax(CANPort.CAN_S0, 3, MotorType.kBrushless);
+    rightFollower = new SparkMax(CANPort.CAN_S0, 4, MotorType.kBrushless);
 
     /*
      * Create new SPARK MAX configuration objects. These will store the
@@ -83,12 +84,12 @@ public class Robot extends TimedRobot {
   @Override
   public void robotPeriodic() {
     // Display the applied output of the left and right side onto the dashboard
-    SmartDashboard.putNumber("Left Out", leftLeader.getAppliedOutput());
-    SmartDashboard.putNumber("Right Out", rightLeader.getAppliedOutput());
+    Telemetry.log("Left Out", leftLeader.getAppliedOutput().get());
+    Telemetry.log("Right Out", rightLeader.getAppliedOutput().get());
   }
 
   @Override
-  public void autonomousInit() {
+  public void autonomousStart() {
   }
 
   @Override
@@ -96,7 +97,7 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void teleopInit() {
+  public void teleopStart() {
   }
 
   @Override
@@ -112,12 +113,12 @@ public class Robot extends TimedRobot {
      * Apply values to left and right side. We will only need to set the leaders
      * since the other motors are in follower mode.
      */
-    leftLeader.set(forward + rotation);
-    rightLeader.set(forward - rotation);
+    leftLeader.setThrottle(forward + rotation);
+    rightLeader.setThrottle(forward - rotation);
   }
 
   @Override
-  public void disabledInit() {
+  public void disabledStart() {
   }
 
   @Override
@@ -125,15 +126,15 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void testInit() {
+  public void utilityStart() {
   }
 
   @Override
-  public void testPeriodic() {
+  public void utilityPeriodic() {
   }
 
   @Override
-  public void simulationInit() {
+  public void simulationStart() {
   }
 
   @Override

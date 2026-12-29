@@ -18,7 +18,7 @@ This example assumes a SPARK MAX with a free spinning NEO and both forward and r
 
 <!-- For information on migrating to SPARK Flex, see our [documentation](). -->
 
-Deploy the program to your roboRIO and load the included `shuffleboard.json` into Shuffleboard. The Shuffleboard layout provides the following:
+Deploy the program to your Systemcore and open a dashboard such as Elastic or AdvantageScope. Output values are published under `/Telemetry` and adjustable values under `/Tunables`. The example provides the following:
 
 * A toggle to switch between running the motor in the forward and reverse direction
 * Boolean boxes to display if either the forward or reverse limit switch has been reached

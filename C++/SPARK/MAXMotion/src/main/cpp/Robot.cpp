@@ -4,7 +4,8 @@
 
 #include "Robot.h"
 
-#include <frc/smartdashboard/SmartDashboard.h>
+#include <wpi/telemetry/Telemetry.hpp>
+
 #include <rev/config/SparkMaxConfig.h>
 
 Robot::Robot() {
@@ -15,12 +16,10 @@ Robot::Robot() {
   SparkMaxConfig motorConfig;
 
   /*
-   * Configure the encoder. For this specific example, we are using the
-   * integrated encoder of the NEO, and we don't need to configure it. If
-   * needed, we can adjust values like the position or velocity conversion
-   * factors.
+   * The encoder needs no configuration for this example. REVLib 2027 has no
+   * conversion factors: positions are always in motor rotations and velocities
+   * are always in motor RPM. Convert to mechanism units in robot code.
    */
-  motorConfig.encoder.PositionConversionFactor(1).VelocityConversionFactor(1);
 
   /*
    * Configure the closed loop controller. We want to make sure we set the
@@ -41,7 +40,7 @@ Robot::Robot() {
       .OutputRange(-1, 1, ClosedLoopSlot::kSlot1)
       .feedForward
         // kV is now in Volts, so we multiply by the nominal voltage (12V)
-        .kV(12.0 / 5767, ClosedLoopSlot::kSlot1);
+        .kV(12.0 / 5676, ClosedLoopSlot::kSlot1);
 
   motorConfig.closedLoop
       .maxMotion
@@ -67,65 +66,55 @@ Robot::Robot() {
    */
   m_motor.Configure(motorConfig, rev::ResetMode::kResetSafeParameters,
                     rev::PersistMode::kPersistParameters);
-
-  // Initialize dashboard values
-  frc::SmartDashboard::SetDefaultNumber("Target Position", 0);
-  frc::SmartDashboard::SetDefaultNumber("Target Velocity", 0);
-  frc::SmartDashboard::SetDefaultBoolean("Control Mode", false);
-  frc::SmartDashboard::SetDefaultBoolean("Reset Encoder", false);
 }
 
 void Robot::RobotPeriodic() {
   // Display encoder position and velocity
-  frc::SmartDashboard::PutNumber("Actual Position", m_encoder.GetPosition());
-  frc::SmartDashboard::PutNumber("Actual Velocity", m_encoder.GetVelocity());
+  wpi::telemetry::Log("Actual Position", m_encoder.GetPosition().Get());
+  wpi::telemetry::Log("Actual Velocity", m_encoder.GetVelocity().Get());
 
-  if (frc::SmartDashboard::GetBoolean("Reset Encoder", false)) {
-    frc::SmartDashboard::PutBoolean("Reset Encoder", false);
+  if (m_resetEncoder.Get()) {
+    m_resetEncoder.Set(false);
     // Reset the encoder position to 0
     m_encoder.SetPosition(0);
   }
 }
 
-void Robot::AutonomousInit() {}
+void Robot::AutonomousStart() {}
 void Robot::AutonomousPeriodic() {}
 
-void Robot::TeleopInit() {}
+void Robot::TeleopStart() {}
 void Robot::TeleopPeriodic() {
-  if (frc::SmartDashboard::GetBoolean("Control Mode", false)) {
+  if (m_velocityMode.Get()) {
     /*
-     * Get the target velocity from SmartDashboard and set it as the setpoint
+     * Get the target velocity from the dashboard and set it as the setpoint
      * for the closed loop controller with MAXMotionVelocityControl as the
      * control type.
      */
-    double targetVelocity =
-        frc::SmartDashboard::GetNumber("Target Velocity", 0);
     m_closedLoopController.SetSetpoint(
-        targetVelocity, SparkMax::ControlType::kMAXMotionVelocityControl,
+        m_targetVelocity.Get(), SparkMax::ControlType::kMAXMotionVelocityControl,
         ClosedLoopSlot::kSlot1);
   } else {
     /*
-     * Get the target position from SmartDashboard and set it as the setpoint
+     * Get the target position from the dashboard and set it as the setpoint
      * for the closed loop controller with MAXMotionPositionControl as the
      * control type.
      */
-    double targetPosition =
-        frc::SmartDashboard::GetNumber("Target Position", 0);
     m_closedLoopController.SetSetpoint(
-        targetPosition, SparkMax::ControlType::kMAXMotionPositionControl,
+        m_targetPosition.Get(), SparkMax::ControlType::kMAXMotionPositionControl,
         ClosedLoopSlot::kSlot0);
   }
 }
 
-void Robot::DisabledInit() {}
+void Robot::DisabledStart() {}
 void Robot::DisabledPeriodic() {}
 
-void Robot::TestInit() {}
-void Robot::TestPeriodic() {}
+void Robot::UtilityStart() {}
+void Robot::UtilityPeriodic() {}
 
-void Robot::SimulationInit() {}
+void Robot::SimulationStart() {}
 void Robot::SimulationPeriodic() {}
 
-#ifndef RUNNING_FRC_TESTS
-int main() { return frc::StartRobot<Robot>(); }
+#ifndef RUNNING_WPILIB_TESTS
+int main() { return wpi::StartRobot<Robot>(); }
 #endif

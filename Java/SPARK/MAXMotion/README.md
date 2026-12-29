@@ -19,7 +19,7 @@ This example assumes a SPARK MAX with a free spinning NEO. The PID values are tu
 
 <!-- For information on migrating to SPARK Flex, see our [documentation](). -->
 
-Deploy the program to your roboRIO and load the included `shuffleboard.json` into Shuffleboard. The Shuffleboard layout provides the following:
+Deploy the program to your Systemcore and open a dashboard such as Elastic or AdvantageScope. Output values are published under `/Telemetry` and adjustable values under `/Tunables`. The example provides the following:
 
 * A toggle to switch between position and velocity control modes
 * Input sliders to set target position or velocity

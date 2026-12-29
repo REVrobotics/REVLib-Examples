@@ -16,4 +16,4 @@ This example assumes a simple west coast drivetrain composed of four SPARK MAX c
 
 <!-- For information on migrating to SPARK Flex, see our [documentation](). -->
 
-Deploy the program to your roboRIO and connect a joystick to your computer to drive the robot. The applied outputs of the left and right side of the drivetrain will be displayed onto SmartDashboard.
+Deploy the program to your Systemcore and connect a joystick to your computer to drive the robot. The applied outputs of the left and right side of the drivetrain will be published under `/Telemetry` in NetworkTables.

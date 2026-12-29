@@ -4,7 +4,8 @@
 
 #include "Robot.h"
 
-#include <frc/smartdashboard/SmartDashboard.h>
+#include <wpi/telemetry/Telemetry.hpp>
+
 #include <rev/config/SparkMaxConfig.h>
 
 Robot::Robot() {
@@ -58,14 +59,14 @@ Robot::Robot() {
 }
 void Robot::RobotPeriodic() {
   // Display the applied output of the left and right side onto the dashboard
-  frc::SmartDashboard::PutNumber("Left Out", m_leftLeader.GetAppliedOutput());
-  frc::SmartDashboard::PutNumber("Right Out", m_rightLeader.GetAppliedOutput());
+  wpi::telemetry::Log("Left Out", m_leftLeader.GetAppliedOutput().Get());
+  wpi::telemetry::Log("Right Out", m_rightLeader.GetAppliedOutput().Get());
 }
 
-void Robot::AutonomousInit() {}
+void Robot::AutonomousStart() {}
 void Robot::AutonomousPeriodic() {}
 
-void Robot::TeleopInit() {}
+void Robot::TeleopStart() {}
 void Robot::TeleopPeriodic() {
   /**
    * Get forward and rotation values from the joystick. Invert the joystick's
@@ -78,19 +79,19 @@ void Robot::TeleopPeriodic() {
    * Apply values to left and right side. We will only need to set the leaders
    * since the other motors are in follower mode.
    */
-  m_leftLeader.Set(forward + rotation);
-  m_rightLeader.Set(forward - rotation);
+  m_leftLeader.SetThrottle(forward + rotation);
+  m_rightLeader.SetThrottle(forward - rotation);
 }
 
-void Robot::DisabledInit() {}
+void Robot::DisabledStart() {}
 void Robot::DisabledPeriodic() {}
 
-void Robot::TestInit() {}
-void Robot::TestPeriodic() {}
+void Robot::UtilityStart() {}
+void Robot::UtilityPeriodic() {}
 
-void Robot::SimulationInit() {}
+void Robot::SimulationStart() {}
 void Robot::SimulationPeriodic() {}
 
-#ifndef RUNNING_FRC_TESTS
-int main() { return frc::StartRobot<Robot>(); }
+#ifndef RUNNING_WPILIB_TESTS
+int main() { return wpi::StartRobot<Robot>(); }
 #endif
