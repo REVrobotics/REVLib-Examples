@@ -15,10 +15,16 @@ import com.revrobotics.spark.config.LimitSwitchConfig.Type;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
-import edu.wpi.first.wpilibj.TimedRobot;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.TunableBoolean;
+import org.wpilib.tunable.Tunables;
 
 public class Robot extends TimedRobot {
+  // Values that can be changed from the dashboard while the robot is running
+  private final TunableBoolean runForward = Tunables.addBoolean("Direction", true);
+
   private SparkMax motor;
   private SparkMaxConfig motorConfig;
   private SparkLimitSwitch forwardLimitSwitch;
@@ -30,7 +36,7 @@ public class Robot extends TimedRobot {
      * Initialize the SPARK MAX and get its limit switch and encoder objects for
      * later use.
      */
-    motor = new SparkMax(1, MotorType.kBrushless);
+    motor = new SparkMax(CANPort.CAN_S0, 1, MotorType.kBrushless);
     forwardLimitSwitch = motor.getForwardLimitSwitch();
     reverseLimitSwitch = motor.getReverseLimitSwitch();
     encoder = motor.getEncoder();
@@ -72,22 +78,19 @@ public class Robot extends TimedRobot {
 
     // Reset the position to 0 to start within the range of the soft limits
     encoder.setPosition(0);
-
-    // Initialize dashboard values
-    SmartDashboard.setDefaultBoolean("Direction", true);
   }
 
   @Override
   public void robotPeriodic() {
     // Display data from SPARK onto the dashboard
-    SmartDashboard.putBoolean("Forward Limit Reached", forwardLimitSwitch.isPressed());
-    SmartDashboard.putBoolean("Reverse Limit Reached", reverseLimitSwitch.isPressed());
-    SmartDashboard.putNumber("Applied Output", motor.getAppliedOutput());
-    SmartDashboard.putNumber("Position", encoder.getPosition());
+    Telemetry.log("Forward Limit Reached", forwardLimitSwitch.isPressed().get());
+    Telemetry.log("Reverse Limit Reached", reverseLimitSwitch.isPressed().get());
+    Telemetry.log("Applied Output", motor.getAppliedOutput().get());
+    Telemetry.log("Position", encoder.getPosition().get());
   }
 
   @Override
-  public void autonomousInit() {
+  public void autonomousStart() {
   }
 
   @Override
@@ -95,21 +98,21 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void teleopInit() {
+  public void teleopStart() {
   }
 
   @Override
   public void teleopPeriodic() {
     // Set the motor setpoint based on the direction from the dashboard
-    if (SmartDashboard.getBoolean("Direction", true)) {
-      motor.set(0.2);
+    if (runForward.get()) {
+      motor.setThrottle(0.2);
     } else {
-      motor.set(-0.2);
+      motor.setThrottle(-0.2);
     }
   }
 
   @Override
-  public void disabledInit() {
+  public void disabledStart() {
   }
 
   @Override
@@ -117,15 +120,15 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void testInit() {
+  public void utilityStart() {
   }
 
   @Override
-  public void testPeriodic() {
+  public void utilityPeriodic() {
   }
 
   @Override
-  public void simulationInit() {
+  public void simulationStart() {
   }
 
   @Override

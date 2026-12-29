@@ -1,6 +1,6 @@
 {
     "enableCppIntellisense": true,
     "currentLanguage": "cpp",
-    "projectYear": "2026",
-    "teamNumber": 0
+    "teamNumber": 0,
+    "projectVersion": "2027.1-1.0-beta"
 }

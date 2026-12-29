@@ -4,7 +4,8 @@
 
 #include "Robot.h"
 
-#include <frc/smartdashboard/SmartDashboard.h>
+#include <wpi/telemetry/Telemetry.hpp>
+
 #include <rev/config/SparkMaxConfig.h>
 
 Robot::Robot() {
@@ -45,43 +46,38 @@ Robot::Robot() {
 
   // Reset the position to 0 to start within the range of the soft limits
   m_encoder.SetPosition(0);
-
-  // Initialize dashboard values
-  frc::SmartDashboard::SetDefaultBoolean("Direction", true);
 }
 
 void Robot::RobotPeriodic() {
   // Display data from SPARK onto the dashboard
-  frc::SmartDashboard::PutBoolean("Forward Limit Reached",
-                                  m_forwardLimitSwitch.Get());
-  frc::SmartDashboard::PutBoolean("Reverse Limit Reached",
-                                  m_reverseLimitSwitch.Get());
-  frc::SmartDashboard::PutNumber("Applied Output", m_motor.GetAppliedOutput());
-  frc::SmartDashboard::PutNumber("Position", m_encoder.GetPosition());
+  wpi::telemetry::Log("Forward Limit Reached", m_forwardLimitSwitch.Get().Get());
+  wpi::telemetry::Log("Reverse Limit Reached", m_reverseLimitSwitch.Get().Get());
+  wpi::telemetry::Log("Applied Output", m_motor.GetAppliedOutput().Get());
+  wpi::telemetry::Log("Position", m_encoder.GetPosition().Get());
 }
 
-void Robot::AutonomousInit() {}
+void Robot::AutonomousStart() {}
 void Robot::AutonomousPeriodic() {}
 
-void Robot::TeleopInit() {}
+void Robot::TeleopStart() {}
 void Robot::TeleopPeriodic() {
   // Set the motor setpoint based on the direction from the dashboard
-  if (frc::SmartDashboard::GetBoolean("Direction", true)) {
-    m_motor.Set(0.2);
+  if (m_runForward.Get()) {
+    m_motor.SetThrottle(0.2);
   } else {
-    m_motor.Set(-0.2);
+    m_motor.SetThrottle(-0.2);
   }
 }
 
-void Robot::DisabledInit() {}
+void Robot::DisabledStart() {}
 void Robot::DisabledPeriodic() {}
 
-void Robot::TestInit() {}
-void Robot::TestPeriodic() {}
+void Robot::UtilityStart() {}
+void Robot::UtilityPeriodic() {}
 
-void Robot::SimulationInit() {}
+void Robot::SimulationStart() {}
 void Robot::SimulationPeriodic() {}
 
-#ifndef RUNNING_FRC_TESTS
-int main() { return frc::StartRobot<Robot>(); }
+#ifndef RUNNING_WPILIB_TESTS
+int main() { return wpi::StartRobot<Robot>(); }
 #endif

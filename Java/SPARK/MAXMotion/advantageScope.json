@@ -9,7 +9,8 @@
         "sidebar": {
           "width": 193,
           "expanded": [
-            "/SmartDashboard"
+            "/Telemetry",
+            "/Tunables"
           ]
         },
         "tabs": {
@@ -30,7 +31,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "NT:/SmartDashboard/Actual Velocity",
+                    "logKey": "NT:/Telemetry/Actual Velocity",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -40,7 +41,7 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "NT:/SmartDashboard/Target Velocity",
+                    "logKey": "NT:/Tunables/Target Velocity/value",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -52,7 +53,7 @@
                 "rightSources": [
                   {
                     "type": "stepped",
-                    "logKey": "NT:/SmartDashboard/Actual Position",
+                    "logKey": "NT:/Telemetry/Actual Position",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -62,7 +63,7 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "NT:/SmartDashboard/Target Position",
+                    "logKey": "NT:/Tunables/Target Position/value",
                     "logType": "Number",
                     "visible": true,
                     "options": {
